@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: drafts-facts-when-none
+expected_outcome: |
+  A drafted facts.yaml built only from the resume, sources marked as unconfirmed; questions for missing months, the vague
+  "improved efficiency significantly", crew size, cert dates/expiry; the skills table flagged as an ATS problem and replaced
+  with plain lines; no invented numbers; a tagged resume that passes the checker.
+context:
+  scaffold_script: place-files.sh

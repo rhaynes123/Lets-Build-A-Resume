@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: fixes-against-fact-file
+expected_outcome: |
+  The revised resume matches facts.yaml: team of 4 not 6, Northwind ends Aug 2022, CCNA shows May 2018 and its 2021 expiry,
+  the 99.9% uptime and 75% figures are removed (not supplied), the ticketing migration and mentoring claims are held back
+  as unsupported with questions asked. Tagged and clean copies exist, the checker reports 0 problems, and the notes list each change.
+context:
+  scaffold_script: place-files.sh

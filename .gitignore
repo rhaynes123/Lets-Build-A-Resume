@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*-workspace/
+# real resumes and fact files: never committed
+resumes/*
+!resumes/README.md
+.DS_Store
