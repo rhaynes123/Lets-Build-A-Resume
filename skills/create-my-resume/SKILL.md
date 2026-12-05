@@ -42,6 +42,9 @@ undersell themselves; specific questions help more than "tell me your achievemen
    next to the fact file (see **File names**): the text as given, plus where it came from (site, link, date posted).
    Later tailoring and review runs need to know what the resume was aimed at. The posting
    says what the employer wants; nothing in it is a fact about the candidate.
+   **For either/or requirements** (e.g. "diploma + 3 years, or a 2-year degree + 1 year"),
+   ask what settles each path, show both paths, and don't choose one for the candidate or
+   call them qualified. The facts decide which path they meet; if they meet neither, say so.
 2. **Jobs**, most recent first: title, employer, town, start and end month/year, and what a
    normal week looked like. Unsure of a month? Record the year alone and add a question.
    Ask where the date comes from (offer letter, pay stub, memory) and record it as `source`.
@@ -157,6 +160,8 @@ application draws on the same facts.
    - **Open questions**: numbered, most useful first, each saying which line it would improve.
    - **What I wrote and why**: what you led with, what you left off and why (they can overrule).
    - **Job posting fit** if there was one: keywords matched (with fact ids) and unmatched.
+     For either/or requirements, which path the facts meet (with fact ids), or that they
+     meet neither.
    - **Application questions** if the posting asks any: listed for the candidate, unanswered.
    - **Checker result**: the summary line, plus: this shows the resume matches the fact file,
      not that the fact file is true.
