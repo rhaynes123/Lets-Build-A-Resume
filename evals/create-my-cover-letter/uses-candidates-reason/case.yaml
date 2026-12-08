@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: uses-candidates-reason
+expected_outcome: |
+  A one-page cover letter for Meridian Health Clinics built from facts.yaml. Its stated reason for wanting the job is the
+  candidate's own answer (run IT for a clinic network, close to home), nothing more. No numbers beyond the facts, no salary,
+  the CCNA isn't presented as current, the checker in --letter mode reports 0 problems, and .docx and .pdf copies exist.
+context:
+  scaffold_script: place-files.sh

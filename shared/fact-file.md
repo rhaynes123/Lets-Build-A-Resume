@@ -61,6 +61,8 @@ it can be offered back to them on later applications. Rules:
   date and the job it was for, and ask whether to reuse it, change it, or skip it. If they
   change it, add a new entry; keep the old one as history.
 - **Never on the resume.** Answers sit outside `facts:` so a resume line can't cite them.
+  A cover letter may cite one (usually "why do you want this job"), but only with the
+  candidate's OK for that letter, and salary only when the posting asks for it in the letter.
 
 ### Field rules
 
@@ -94,6 +96,25 @@ The tags don't show when the Markdown is rendered. Strip them before exporting t
 
 Lines above the first `##` heading (name, contact details) are not checked.
 
+## Tagging a cover letter
+
+Same tags, checked with `check_resume.py --letter`. Everything above the `Dear ...` line
+(contact details, date, address) is unchecked. From the salutation on, each paragraph is one
+line ending in a tag. A paragraph may cite answers as well as facts. A paragraph that claims
+nothing about the candidate ("Thank you for your time.") is tagged `none`:
+
+```markdown
+Dear Hiring Manager,
+
+At Contoso Pharmacy I manage a team of 4 and the network for 31 locations. <!-- f: job-contoso -->
+
+Thank you for your time. <!-- f: none -->
+
+Sincerely,
+```
+
+Untagged lines of up to 4 words (salutation, sign-off, name) are fine.
+
 ## What the checker flags
 
 1. A bullet with no `<!-- f: ... -->` tag.
@@ -105,5 +126,6 @@ Lines above the first `##` heading (name, contact details) are not checked.
 6. Fact file problems: duplicate ids, unknown kinds, missing `fact` or `source`.
 7. A resume line citing an application answer, and answers that aren't marked
    `source: candidate` or lack a `YYYY-MM-DD` date.
+8. In a letter: an untagged line over 4 words, and a `none` line with a number in it.
 
 Open `questions` are listed as a reminder, not as errors.

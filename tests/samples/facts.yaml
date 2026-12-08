@@ -58,3 +58,10 @@ answers:                          # application answers in the candidate's own w
     date: 2026-11-20
     for: "IT Operations Manager, Meridian Health Clinics (fictional)"
     source: candidate
+
+  - id: ans-why-meridian-2026-12
+    question: "Why do you want this job?"
+    answer: "I want to run IT for a clinic network, and Meridian is close to home."
+    date: 2026-12-07
+    for: "IT Operations Manager, Meridian Health Clinics (fictional)"
+    source: candidate

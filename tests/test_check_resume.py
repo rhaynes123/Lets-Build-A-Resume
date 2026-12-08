@@ -67,6 +67,34 @@ def test_strip_removes_tags():
     assert check_resume.strip_tags("- Did it <!-- f: a b -->\n") == "- Did it\n"
 
 
+def test_good_letter_passes():
+    problems, _ = check_resume.check(S / "facts.yaml", S / "letter-good.md", letter=True)
+    assert problems == [], problems
+
+
+def test_bad_letter_flags_each_planted_error():
+    problems, _ = check_resume.check(S / "facts.yaml", S / "letter-bad.md", letter=True)
+    text = "\n".join(problems)
+    expected = [
+        "line 9: paragraph has no fact tag",  # admiration the candidate never said
+        "number '6'",                         # team of 6, fact says 4
+        "line 13: tagged none but contains a number",
+    ]
+    for e in expected:
+        assert e in text, f"missing {e!r} in:\n{text}"
+    assert len(problems) == len(expected), text
+
+
+def test_resume_still_rejects_none_and_answers():
+    import tempfile
+    p = Path(tempfile.mkdtemp()) / "r.md"
+    p.write_text("# X\n\n## Experience\n\n- Did a thing <!-- f: none -->\n- Why <!-- f: ans-why-meridian-2026-12 -->\n")
+    problems, _ = check_resume.check(S / "facts.yaml", p)
+    text = "\n".join(problems)
+    assert "unknown fact id 'none'" in text
+    assert "those stay off the resume" in text
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check a tagged Markdown resume against a YAML fact file.
+"""Check a tagged Markdown resume or cover letter against a YAML fact file.
 
 Proves consistency with the fact file, not truth. See shared/fact-file.md.
 
-    python check_resume.py facts.yaml First-Last-Resume.tagged.md     # list problems, exit 1 if any
-    python check_resume.py --strip First-Last-Resume.tagged.md        # print resume without fact tags
+    python check_resume.py facts.yaml First-Last-Resume.tagged.md               # exit 1 on problems
+    python check_resume.py --letter facts.yaml First-Last-Cover-Letter.tagged.md
+    python check_resume.py --strip First-Last-Resume.tagged.md                  # print without fact tags
 """
 import re
 import sys
@@ -23,6 +24,7 @@ ISO_MONTH = re.compile(r"\b((?:19|20)\d\d)-(0[1-9]|1[0-2])\b")
 YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 PRESENT = re.compile(r"\b(present|current|now)\b", re.I)
+SALUTATION = re.compile(r"^\s*dear\b", re.I)
 
 
 def norm_num(s):
@@ -88,12 +90,13 @@ def load_facts(path):
     return by_id, data.get("questions") or [], problems
 
 
-def check_line(text, ids, facts):
-    """Problems for one resume line (tag already removed) citing ids."""
+def check_line(text, ids, facts, letter=False):
+    """Problems for one line (tag already removed) citing ids. A letter may cite answers."""
     problems = []
-    problems += [f"cites application answer {i!r}; those stay off the resume"
-                 for i in ids if facts.get(i, {}).get("kind") == "answer"]
-    cited = [facts[i] for i in ids if i in facts and facts[i].get("kind") != "answer"]
+    if not letter:
+        problems += [f"cites application answer {i!r}; those stay off the resume"
+                     for i in ids if facts.get(i, {}).get("kind") == "answer"]
+    cited = [facts[i] for i in ids if i in facts and (letter or facts[i].get("kind") != "answer")]
     problems += [f"cites unknown fact id {i!r}" for i in ids if i not in facts]
     if not cited:
         return problems
@@ -128,14 +131,17 @@ def check_line(text, ids, facts):
     return problems
 
 
-def check(facts_path, resume_path):
+def check(facts_path, doc_path, letter=False):
+    """A resume's body starts at the first ## heading; a letter's at the "Dear ..." line."""
     facts, questions, problems = load_facts(facts_path)
-    with open(resume_path) as fh:
+    with open(doc_path) as fh:
         lines = fh.read().splitlines()
     in_body = False
     for n, raw in enumerate(lines, 1):
         level = len(raw) - len(raw.lstrip("#"))
-        if level in (1, 2):  # name and section headings; ### job headings get checked like any line
+        if letter:
+            in_body = in_body or bool(SALUTATION.match(raw))
+        elif level in (1, 2):  # name and section headings; ### job headings get checked like any line
             in_body = in_body or level == 2
             continue
         if not in_body or not raw.strip():
@@ -147,11 +153,18 @@ def check(facts_path, resume_path):
                 problems.append(f"line {n}: bullet has no fact tag: {text}")
             elif NUMBER.search(text):
                 problems.append(f"line {n}: untagged line contains a number: {text}")
+            # ponytail: up to 4 words is a salutation, sign-off or name; longer lines in a letter make claims
+            elif letter and len(text.split()) > 4:
+                problems.append(f"line {n}: paragraph has no fact tag (use f: none if it claims nothing): {text}")
             continue
         ids = [i for i in re.split(r"[\s,]+", tag.group(1)) if i]
+        if letter and ids == ["none"]:
+            if NUMBER.search(text):
+                problems.append(f"line {n}: tagged none but contains a number: {text}")
+            continue
         if not ids:
             problems.append(f"line {n}: empty fact tag")
-        problems += [f"line {n}: {p}" for p in check_line(text, ids, facts)]
+        problems += [f"line {n}: {p}" for p in check_line(text, ids, facts, letter)]
     return problems, questions
 
 
@@ -164,10 +177,12 @@ def main(argv):
         with open(argv[1]) as fh:
             sys.stdout.write(strip_tags(fh.read()))
         return 0
+    letter = argv[:1] == ["--letter"]
+    argv = argv[letter:]
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2
-    problems, questions = check(*argv)
+    problems, questions = check(*argv, letter=letter)
     for p in problems:
         print(f"PROBLEM  {p}")
     for q in questions:

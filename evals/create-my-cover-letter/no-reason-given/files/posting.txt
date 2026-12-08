@@ -1,0 +1,13 @@
+IT Operations Manager - Meridian Health Clinics (fictional), Dayton OH
+
+We're looking for an IT Operations Manager to run infrastructure for our 40 clinic sites.
+
+Requirements:
+- 5+ years in IT operations or support
+- Experience leading a team of technicians
+- Multi-site network management
+- ITIL Foundation certification (or willingness to obtain)
+- Microsoft Azure administration
+- SQL reporting and PowerShell automation
+- Budget ownership for IT spend
+- Current networking certification (CCNA or equivalent) preferred

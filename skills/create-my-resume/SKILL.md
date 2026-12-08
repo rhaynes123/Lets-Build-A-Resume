@@ -69,6 +69,9 @@ undersell themselves; specific questions help more than "tell me your achievemen
    **For either/or requirements** (e.g. "diploma + 3 years, or a 2-year degree + 1 year"),
    ask what settles each path, show both paths, and don't choose one for the candidate or
    call them qualified. The facts decide which path they meet; if they meet neither, say so.
+   **With a posting or a named employer, ask whether they also want a cover letter.** If yes,
+   ask that skill's **Ask before writing** questions (`${CLAUDE_PLUGIN_ROOT}/skills/create-my-cover-letter/SKILL.md`) during the interview,
+   and write the letter after the resume (Part 2, step 7).
 2. **Jobs**, most recent first: title, employer, town, start and end month/year, and what a
    normal week looked like. Unsure of a month? Record the year alone and add a question.
    Ask where the date comes from (offer letter, pay stub, memory) and record it as `source`.
@@ -188,5 +191,8 @@ application draws on the same facts.
    - **Application questions** if the posting asks any: listed for the candidate, unanswered.
    - **Checker result**: the summary line, plus: this shows the resume matches the fact file,
      not that the fact file is true.
+
+7. **Cover letter**, if they asked for one: follow `${CLAUDE_PLUGIN_ROOT}/skills/create-my-cover-letter/SKILL.md` from **Write it**,
+   using the same facts, posting and notes file.
 
 Keep the chat reply short: the top questions and where the files are.

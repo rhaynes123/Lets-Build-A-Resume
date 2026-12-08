@@ -67,6 +67,9 @@ If `pandoc` is missing, say so (`brew install pandoc` on macOS); don't work arou
 - **A job posting**, optional. Save it as `<posting>.md` next to the fact file (see
   **File names**), with where it came from (site, link, date posted), so later runs know
   what this version was aimed at. Nothing in a posting is a fact about the person.
+  **With a posting or a named employer, ask whether they also want a cover letter.** If yes,
+  ask that skill's **Ask before writing** questions (`${CLAUDE_PLUGIN_ROOT}/skills/create-my-cover-letter/SKILL.md`) along with your
+  other questions, and write it after the resume (step 8).
 
 Real resumes and fact files belong in `resumes/`, which git ignores. Don't copy real personal
 details anywhere else in the repo (tests, examples, skill files).
@@ -169,6 +172,8 @@ application draws on the same facts.
    words in emails and links. If no browser is found, say so and hand over the .docx; don't
    fall back to an image-based PDF.
 7. **Write the review notes** (format below) and tell the person where everything is.
+8. **Cover letter**, if they asked for one: follow `${CLAUDE_PLUGIN_ROOT}/skills/create-my-cover-letter/SKILL.md` from **Write it**,
+   using the same facts, posting and notes file.
 
 ## Output
 

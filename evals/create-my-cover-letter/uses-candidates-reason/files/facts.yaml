@@ -1,0 +1,67 @@
+# Fictional person. Not based on anyone real.
+facts:
+  - id: job-northwind
+    kind: job
+    fact: "Support analyst at Northwind Traders, Columbus OH. Handled tier-2 tickets for the order system."
+    start: 2019-03
+    end: 2022-08
+    source: offer letter and final pay stub
+
+  - id: res-backlog
+    kind: result
+    fact: "At Northwind, cut the open ticket backlog from 240 to 60 in six months."
+    date: 2021
+    source: 2021 performance review
+
+  - id: res-runbook
+    kind: result
+    fact: "At Northwind, wrote the on-call runbook the whole support team used."
+    source: memory
+
+  - id: job-contoso
+    kind: job
+    fact: "IT operations lead at Contoso Pharmacy, Dayton OH. Manage a team of 4 and the store network for 31 locations."
+    start: 2022-09
+    source: offer letter
+
+  - id: skill-sql
+    kind: skill
+    fact: "SQL (daily use for ticket reporting)"
+    source: memory
+
+  - id: skill-powershell
+    kind: skill
+    fact: "PowerShell scripting"
+    source: memory
+
+  - id: cert-ccna
+    kind: cert
+    fact: "Cisco CCNA"
+    date: 2018-05
+    expires: 2021-05
+    source: Cisco certificate PDF
+
+  - id: school-sinclair
+    kind: school
+    fact: "A.A.S. Network Engineering Technology, Sinclair Community College"
+    end: 2018
+    source: diploma
+
+questions:
+  - about: job-contoso
+    ask: "Has the Contoso network grown or shrunk from 31 locations? Any outage or uptime numbers you can point to?"
+
+answers:                          # application answers in the candidate's own words; never on the resume
+  - id: ans-salary-2026-11
+    question: "Salary expectations"
+    answer: "$62,000 to $68,000, open to discussing"
+    date: 2026-11-20
+    for: "IT Operations Manager, Meridian Health Clinics (fictional)"
+    source: candidate
+
+  - id: ans-why-meridian-2026-12
+    question: "Why do you want this job?"
+    answer: "I want to run IT for a clinic network, and Meridian is close to home."
+    date: 2026-12-07
+    for: "IT Operations Manager, Meridian Health Clinics (fictional)"
+    source: candidate

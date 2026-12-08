@@ -1,12 +1,14 @@
 # Lets-Build-A-Resume
 
-Two Claude skills for honest, checkable resumes, sharing one fact file:
+Three Claude skills for honest, checkable resumes and cover letters, sharing one fact file:
 
 - **review-my-resume**: reads an existing resume, checks it against your fact file, and flags or
   fixes what's missing, wrong, unsupported, or hard for applicant tracking systems to parse.
 - **create-my-resume**: interviews you, builds your fact file, then writes a resume from it.
+- **create-my-cover-letter**: writes a cover letter for one posting from the same facts, plus
+  your own reason for wanting the job. Both resume skills offer it when there's a posting.
 
-## The rules both skills follow
+## The rules every skill follows
 
 1. **No invented facts.** Every line traces to the fact file; numbers only when you supplied them.
 2. **Ask, don't fill.** Missing dates or results become questions, not guesses.
@@ -32,6 +34,7 @@ stub, memory) is there to help you judge.
 .claude-plugin/            plugin.json and marketplace.json (this repo is both)
 skills/review-my-resume/   SKILL.md
 skills/create-my-resume/   SKILL.md
+skills/create-my-cover-letter/  SKILL.md
 shared/                    fact file format, the checker, and make_pdf.py, used by both
                            skills through ${CLAUDE_PLUGIN_ROOT}/shared/
 requirements.txt           Python dependencies (PyYAML)
@@ -60,8 +63,8 @@ In Claude Code:
 /plugin install lets-build-a-resume@lets-build-a-resume
 ```
 
-The skills show up as `lets-build-a-resume:review-my-resume` and
-`lets-build-a-resume:create-my-resume`. They find their scripts through
+The skills show up as `lets-build-a-resume:review-my-resume`,
+`lets-build-a-resume:create-my-resume` and `lets-build-a-resume:create-my-cover-letter`. They find their scripts through
 `${CLAUDE_PLUGIN_ROOT}`, so they work wherever Claude Code puts the plugin.
 
 ### 3. Python dependencies
@@ -94,8 +97,9 @@ skill name followed by your request:
 
 ```
 /lets-build-a-resume:review-my-resume resumes/jordan/old-resume.pdf
-/review-my-resume tailor resumes/jordan/Jordan-Rivera-Resume.md to this posting: <paste it>
+/lets-build-a-resume:review-my-resume tailor resumes/jordan/Jordan-Rivera-Resume.md to this posting: <paste it>
 /lets-build-a-resume:create-my-resume I want to apply for this job: <paste the posting>
+/lets-build-a-resume:create-my-cover-letter for resumes/jordan/Jordan-Rivera-Posting-Meridian-Health-Clinics.md
 ```
 
 Or just ask in plain words ("review my resume", "help me write a resume for this job") and
@@ -113,6 +117,7 @@ Jordan-Rivera-Resume-Meridian-Health-Clinics.pdf   (and .docx/.md/.tagged.md) wh
 Jordan-Rivera-Notes.md            what changed, open questions
 Jordan-Rivera-Notes-Meridian-Health-Clinics.md     notes for the tailored version
 Jordan-Rivera-Posting-Meridian-Health-Clinics.md   the posting it was tailored to
+Jordan-Rivera-Cover-Letter-Meridian-Health-Clinics.pdf   (and .docx/.md/.tagged.md) if you asked for one
 facts.yaml                        one per person, shared by every application
 ```
 
