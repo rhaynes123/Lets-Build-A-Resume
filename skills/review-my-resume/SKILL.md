@@ -33,13 +33,37 @@ These come from the person who built this skill, and they are the point of it.
 anything else you write about the person, use their name or "they" unless they've told you
 their pronouns. A resume itself needs none: bullets start with a verb.
 
+## Setup (once per session)
+
+The scripts live in the plugin's `shared/` folder. The checker needs PyYAML
+(`${CLAUDE_PLUGIN_ROOT}/requirements.txt`); `make_pdf.py` needs only the standard library,
+plus `pandoc` and Chrome, Chromium or Edge. Check before the first script run, using the
+skills' own virtual environment if it's already there:
+
+```bash
+PY=~/.venvs/lets-build-a-resume/bin/python; [ -x "$PY" ] || PY=python3
+"$PY" -c "import yaml" && echo "use $PY"; pandoc --version | head -1
+```
+
+Wherever the steps below say `python3`, use the Python this printed. If PyYAML is missing,
+ask the person before installing anything. With their OK, create that environment (system
+Python is often "externally managed" and refuses `pip install`):
+
+```bash
+python3 -m venv ~/.venvs/lets-build-a-resume
+~/.venvs/lets-build-a-resume/bin/pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
+```
+
+If they say no, finish the work without the checker and say plainly that it didn't run.
+If `pandoc` is missing, say so (`brew install pandoc` on macOS); don't work around it.
+
 ## Inputs
 
 - **The resume.** PDF: use the Read tool. DOCX: `textutil -convert txt -stdout file.docx` (macOS)
   or `pandoc file.docx -t plain`. Keep a note of layout problems you notice on the way
   (columns, tables, text boxes, icons, headers), because a parser sees the same mess.
 - **The fact file**, usually `resumes/<name>/facts.yaml` in this repo. Read
-  `references/fact-file.md` for its format before reading or writing one.
+  `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md` for its format before reading or writing one.
 - **A job posting**, optional. Save it as `<posting>.md` next to the fact file (see
   **File names**), with where it came from (site, link, date posted), so later runs know
   what this version was aimed at. Nothing in a posting is a fact about the person.
@@ -63,7 +87,7 @@ work authorization, relocation. Never answer one or suggest an answer, including
 taken from the posting's range. Those are the person's decisions.
 
 - The fact file may have an `answers:` section with the person's earlier answers (format in
-  `references/fact-file.md`). If the posting asks the same question, show the earlier answer
+  `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md`). If the posting asks the same question, show the earlier answer
   with its date and the job it was for, and ask whether to reuse it, change it, or skip it.
 - When the person answers one themselves, save it under `answers:`: their exact words,
   today's date, the application it was for, `source: candidate`. A changed answer is a new
@@ -114,23 +138,22 @@ application draws on the same facts.
    - *unsupported*: no fact behind it. Don't silently delete it; it may be true and just
      missing from the file. Ask, and leave it out of the rewrite until answered.
    - *missing*: in the fact file but not on the resume. Add it if it's relevant, or mention it.
-3. **Write the revised resume** as Markdown, tagged per `references/fact-file.md`: every
+3. **Write the revised resume** as Markdown, tagged per `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md`: every
    bullet and every job/school/cert line ends with `<!-- f: id ... -->`. Keep the person's
    voice; tighten wording but don't make claims grander than the fact. Strong verbs are
    fine; "spearheaded" for something they helped with is not.
 4. **Run the checker** and fix what it finds:
    ```bash
-   python3 scripts/check_resume.py <facts.yaml> <base>.tagged.md
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/check_resume.py" <facts.yaml> <base>.tagged.md
    ```
-   (from this skill's folder; it needs PyYAML: `python3 -m pip install pyyaml`, or use the
-   repo's `.venv/bin/python`). Run it until it reports 0 problems, or until the only
+   Run it until it reports 0 problems, or until the only
    problems left are ones you're deliberately leaving for the person and say so.
 5. **Strip the tags** for the clean copy:
-   `python3 scripts/check_resume.py --strip <base>.tagged.md > <base>.md`.
+   `python3 "${CLAUDE_PLUGIN_ROOT}/shared/check_resume.py" --strip <base>.tagged.md > <base>.md`.
 6. **Make the Word and PDF copies**, always both, since the person will send one of them:
    ```bash
    pandoc <base>.md -o <base>.docx
-   python3 scripts/make_pdf.py <base>.md        # writes <base>.pdf
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/make_pdf.py" <base>.md        # writes <base>.pdf
    ```
    `make_pdf.py` renders a plain single-column page with real, selectable text (pandoc, then
    headless Chrome/Chromium/Edge printing it to PDF), so parsers read it the way people do.

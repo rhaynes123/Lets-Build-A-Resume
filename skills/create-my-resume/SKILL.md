@@ -28,9 +28,33 @@ page that the person didn't say.
 anything else you write about the person, use their name or "they" unless they've told you
 their pronouns. A resume itself needs none: bullets start with a verb.
 
+## Setup (once per session)
+
+The scripts live in the plugin's `shared/` folder. The checker needs PyYAML
+(`${CLAUDE_PLUGIN_ROOT}/requirements.txt`); `make_pdf.py` needs only the standard library,
+plus `pandoc` and Chrome, Chromium or Edge. Check before the first script run, using the
+skills' own virtual environment if it's already there:
+
+```bash
+PY=~/.venvs/lets-build-a-resume/bin/python; [ -x "$PY" ] || PY=python3
+"$PY" -c "import yaml" && echo "use $PY"; pandoc --version | head -1
+```
+
+Wherever the steps below say `python3`, use the Python this printed. If PyYAML is missing,
+ask the person before installing anything. With their OK, create that environment (system
+Python is often "externally managed" and refuses `pip install`):
+
+```bash
+python3 -m venv ~/.venvs/lets-build-a-resume
+~/.venvs/lets-build-a-resume/bin/pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
+```
+
+If they say no, finish the work without the checker and say plainly that it didn't run.
+If `pandoc` is missing, say so (`brew install pandoc` on macOS); don't work around it.
+
 ## Part 1: the interview
 
-Read `references/fact-file.md` first; you're building that file as you go. Save it at
+Read `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md` first; you're building that file as you go. Save it at
 `resumes/<name>/facts.yaml` (git ignores `resumes/`). Write it early and update it after each
 section, so nothing is lost if the conversation stops.
 
@@ -73,7 +97,7 @@ misstate their legal status. They stay out of the resume; list them in the notes
 **Application questions**.
 
 **When the candidate answers one themselves**, save it under `answers:` in `facts.yaml` (format
-in `references/fact-file.md`): their exact words, today's date, the application it was for,
+in `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md`): their exact words, today's date, the application it was for,
 and `source: candidate`. That lets later applications offer it back. Before asking an
 application question, check `answers:` for an earlier answer to the same question. If there
 is one, show it with its date and the job it was for, and ask whether to reuse it, change it,
@@ -128,20 +152,19 @@ application draws on the same facts.
 1. **Pick what goes on.** Relevance to the target job decides order and emphasis; it doesn't
    decide what's true. Usually: Summary (2–3 lines, built only from facts), Experience,
    Skills, Certifications, Education.
-2. **Write tagged Markdown** following `references/fact-file.md`: name and contact on top,
+2. **Write tagged Markdown** following `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md`: name and contact on top,
    `##` section headings, `###` lines for each job, bullets underneath, and every claim line
    ends with `<!-- f: id ... -->`. A summary line cites every fact it leans on.
-3. **Run the checker** from this skill's folder and fix until it reports 0 problems:
+3. **Run the checker** and fix until it reports 0 problems:
    ```bash
-   python3 scripts/check_resume.py resumes/<name>/facts.yaml resumes/<name>/<base>.tagged.md
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/check_resume.py" resumes/<name>/facts.yaml resumes/<name>/<base>.tagged.md
    ```
-   (needs PyYAML: `python3 -m pip install pyyaml`, or the repo's `.venv/bin/python`).
 4. **Strip tags** for the clean copy:
-   `python3 scripts/check_resume.py --strip <base>.tagged.md > <base>.md`.
+   `python3 "${CLAUDE_PLUGIN_ROOT}/shared/check_resume.py" --strip <base>.tagged.md > <base>.md`.
 5. **Make the Word and PDF copies**, always both, since the person will send one of them:
    ```bash
    pandoc <base>.md -o <base>.docx
-   python3 scripts/make_pdf.py <base>.md        # writes <base>.pdf
+   python3 "${CLAUDE_PLUGIN_ROOT}/shared/make_pdf.py" <base>.md        # writes <base>.pdf
    ```
    `make_pdf.py` renders a plain single-column page with real, selectable text (pandoc, then
    headless Chrome/Chromium/Edge printing it to PDF), so parsers read it the way people do.

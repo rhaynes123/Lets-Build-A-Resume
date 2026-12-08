@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "lets-build-a-resume",
+  "description": "Resume skills that never invent facts.",
+  "owner": {
+    "name": "rhaynes123",
+    "url": "https://github.com/rhaynes123"
+  },
+  "plugins": [
+    {
+      "name": "lets-build-a-resume",
+      "description": "create-my-resume and review-my-resume: fact-file-backed, ATS-friendly resumes with a checker that flags anything the facts don't support.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

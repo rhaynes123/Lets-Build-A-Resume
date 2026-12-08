@@ -1,1 +1,0 @@
-../../../shared/check_resume.py

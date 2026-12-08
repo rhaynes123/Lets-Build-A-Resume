@@ -1,0 +1,13 @@
+{
+  "name": "lets-build-a-resume",
+  "version": "0.1.0",
+  "description": "Two resume skills that share one fact file: create-my-resume interviews you and writes the resume; review-my-resume checks an existing one. Every line traces to a fact, and missing numbers become questions, never guesses.",
+  "author": {
+    "name": "rhaynes123",
+    "url": "https://github.com/rhaynes123"
+  },
+  "homepage": "https://github.com/rhaynes123/Lets-Build-A-Resume",
+  "repository": "https://github.com/rhaynes123/Lets-Build-A-Resume",
+  "license": "GPL-3.0-only",
+  "keywords": ["resume", "cv", "ats", "job-search"]
+}

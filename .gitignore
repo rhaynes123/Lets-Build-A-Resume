@@ -5,3 +5,4 @@ __pycache__/
 resumes/*
 !resumes/README.md
 .DS_Store
+evals/results/
