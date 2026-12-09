@@ -25,16 +25,11 @@ The six resume rules apply here too:
 **Don't guess pronouns.** Use the person's name or "they" in notes and questions unless they've
 told you their pronouns. The letter itself is in the first person.
 
-## Setup (once per session)
+## Setup
 
-```bash
-PY=~/.venvs/lets-build-a-resume/bin/python; [ -x "$PY" ] || PY=python3
-"$PY" -c "import yaml" && echo "use $PY"; pandoc --version | head -1
-```
-
-Use the printed Python wherever the steps say `python3`. If PyYAML is missing, ask before
-installing. With their OK, run `python3 -m venv ~/.venvs/lets-build-a-resume` and then
-`~/.venvs/lets-build-a-resume/bin/pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"`.
+Run the scripts with `python3`. The checker finds PyYAML by itself. If it exits with code 4,
+show the person its message, and run the install commands it prints only after they agree.
+If a script says pandoc or a browser is missing, tell them; don't work around it.
 
 ## Inputs
 
@@ -64,6 +59,9 @@ Ask only what's missing:
    relocation)? Those are application questions. Offer an earlier answer back, or ask, and
    never suggest one.
 4. **Who it's addressed to.** A name only if they give one, otherwise "Dear Hiring Manager".
+5. **Their name and contact details** for the header, from their resume if there is one,
+   otherwise ask. Never write `[placeholders]`: a letter with blanks gets sent by accident. If
+   you don't have them yet, stop after the tagged draft and make no .docx or .pdf.
 
 ## Write it
 
@@ -88,7 +86,10 @@ Ask only what's missing:
    First Last
    ```
    Keep a blank line between every line shown, or Markdown joins them. One paragraph per
-   line. 250 to 400 words. Every paragraph ends with its tag. Use `none`
+   line. At most 400 words, and short is fine: never pad to reach a length, since
+   padding is where unsupported claims come in. State their reason in their own words,
+   without adding to it ("this is the role I've been looking for" is a new claim).
+   Every paragraph ends with its tag. Use `none`
    only for a paragraph that says nothing about the candidate.
 2. **Check it**, and fix until it reports 0 problems:
    `python3 "${CLAUDE_PLUGIN_ROOT}/shared/check_resume.py" --letter resumes/<name>/facts.yaml resumes/<name>/<base>.tagged.md`
@@ -107,10 +108,6 @@ Ask only what's missing:
 
 ## File names
 
-Same pattern as the resume, with `Cover-Letter` in place of `Resume`:
-`First-Last-Cover-Letter-Employer` (`.tagged.md`, `.md`, `.docx`, `.pdf`), e.g.
-`Jordan-Rivera-Cover-Letter-Meridian-Health-Clinics.pdf`. The notes file is
-`First-Last-Notes-Employer.md`, shared with the resume for that posting, and the posting is
-`First-Last-Posting-Employer.md`. Use `Candidate` for `First-Last` until the name is known.
+Name every file as **File names** in `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md` says. In this skill, `<base>`,
+`<notes>` and `<posting>` mean the names it defines.
 
-Keep the chat reply short: where the files are, and anything they still need to answer.

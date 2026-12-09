@@ -19,6 +19,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from check_resume import TAG
+
 # (font pt, margin in, line height), roomiest first; the last one is the floor
 LAYOUTS = [(10.5, 0.7, 1.3), (10, 0.6, 1.25), (9.5, 0.55, 1.2), (9, 0.5, 1.15)]
 
@@ -58,20 +60,27 @@ def page_count(pdf):
     return len(re.findall(rb"/Type\s*/Page(?![s\w])", pdf.read_bytes()))
 
 
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        tail = (r.stderr or r.stdout).strip().splitlines()[-3:]
+        sys.exit(f"{Path(cmd[0]).name} failed (exit {r.returncode}): " + " | ".join(tail))
+
+
 def render(src, out, layout, tmp, browser):
     font, margin, lh = layout
     css, html = Path(tmp, "r.css"), Path(tmp, "r.html")
     css.write_text(CSS.format(font=font, margin=margin, lh=lh, h1=font + 7, h2=font + 1.5,
                               gap=font, gap2=font * 0.6))
-    subprocess.run(["pandoc", str(src), "-s", "--embed-resources", "-c", str(css),
-                    "--metadata", f"pagetitle={src.stem}", "-o", str(html)], check=True)
+    run(["pandoc", str(src), "-s", "--embed-resources", "-c", str(css),
+         "--metadata", f"pagetitle={src.stem}", "-o", str(html)])
     # Chrome wraps at hyphens, and the wrapped hyphen drops out of the extracted text,
     # so a parser reads "jordan-\nrivera" as "jordanrivera". Keep links and emails unbroken.
     head, body = html.read_text().split("<body>", 1)
     html.write_text(head + "<body>" + LINKLIKE.sub(r'<span style="white-space:nowrap">\1</span>', body))
-    subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
-                    f"--user-data-dir={tmp}/profile", "--no-pdf-header-footer",
-                    f"--print-to-pdf={out}", html.as_uri()], check=True, capture_output=True)
+    run([browser, "--headless=new", "--disable-gpu", "--no-first-run",
+         f"--user-data-dir={tmp}/profile", "--no-pdf-header-footer",
+         f"--print-to-pdf={out}", html.as_uri()])
     if not out.exists() or out.stat().st_size == 0:
         sys.exit("PDF was not created.")
     return page_count(out)
@@ -81,13 +90,18 @@ def main(argv):
     max_pages = 1
     if "--pages" in argv:
         i = argv.index("--pages")
-        max_pages = int(argv[i + 1])
+        value = argv[i + 1] if i + 1 < len(argv) else ""
+        if not value.isdigit():
+            sys.exit(f"--pages needs a number, e.g. --pages 2\n{__doc__}")
+        max_pages = int(value)
         del argv[i:i + 2]
     if not argv or len(argv) > 2 or max_pages < 1:
         sys.exit(__doc__)
+    if not shutil.which("pandoc"):
+        sys.exit("pandoc not found. Install it (macOS: brew install pandoc), then run this again.")
     src = Path(argv[0]).resolve()
     out = Path(argv[1]).resolve() if len(argv) == 2 else src.with_suffix(".pdf")
-    if "<!-- f:" in src.read_text():
+    if TAG.search(src.read_text()):
         sys.exit(f"{src.name} still has fact tags; strip them first (check_resume.py --strip).")
     browser = find_browser()
     with tempfile.TemporaryDirectory() as tmp:

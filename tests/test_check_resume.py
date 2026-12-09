@@ -95,6 +95,48 @@ def test_resume_still_rejects_none_and_answers():
     assert "those stay off the resume" in text
 
 
+def _write(text):
+    import tempfile
+    p = Path(tempfile.mkdtemp()) / "doc.md"
+    p.write_text(text)
+    return p
+
+
+def test_nothing_checked_is_a_problem():
+    resume = _write("# J\n\n### Lead, Contoso\n\n- Invented the internet\n")
+    problems, _ = check_resume.check(S / "facts.yaml", resume)
+    assert any("no '## ' section heading" in p for p in problems), problems
+    letter = _write("J\n\nTo whom it may concern,\n\nI led a team of 60.\n")
+    problems, _ = check_resume.check(S / "facts.yaml", letter, letter=True)
+    assert any("no 'Dear' line" in p for p in problems), problems
+
+
+def test_unspaced_tag_is_stripped_and_refused_by_pdf():
+    assert check_resume.strip_tags("- Team of 4 <!--f:job-contoso-->\n") == "- Team of 4\n"
+    import subprocess
+    doc = _write("# J\n\n## X\n\n- Team of 4 <!--f:job-contoso-->\n")
+    r = subprocess.run([sys.executable, str(ROOT / "shared" / "make_pdf.py"), str(doc)],
+                       capture_output=True, text=True)
+    assert r.returncode != 0 and "still has fact tags" in r.stderr, r.stderr
+
+
+def test_missing_pyyaml_reexecs_or_explains():
+    """System python without PyYAML: uses ~/.venvs/lets-build-a-resume if present, else exits 4."""
+    import os, shutil, subprocess, tempfile
+    bare = shutil.which("python3", path="/opt/homebrew/bin:/usr/local/bin:/usr/bin")
+    if subprocess.run([bare, "-c", "import yaml"], capture_output=True).returncode == 0:
+        print("skip: system python3 has PyYAML")
+        return
+    cmd = [bare, str(ROOT / "shared" / "check_resume.py"), str(S / "facts.yaml"), str(S / "resume-good.md")]
+    home = Path(tempfile.mkdtemp())
+    r = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "HOME": str(home)})
+    assert r.returncode == 4 and "PyYAML" in r.stderr and "requirements.txt" in r.stderr, (r.returncode, r.stderr)
+    (home / ".venvs").mkdir()
+    (home / ".venvs" / "lets-build-a-resume").symlink_to(ROOT / ".venv")
+    r = subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "HOME": str(home)})
+    assert r.returncode == 0 and "0 problem(s)" in r.stdout, (r.returncode, r.stdout, r.stderr)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

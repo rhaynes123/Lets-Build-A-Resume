@@ -6,11 +6,16 @@ Proves consistency with the fact file, not truth. See shared/fact-file.md.
     python check_resume.py facts.yaml First-Last-Resume.tagged.md               # exit 1 on problems
     python check_resume.py --letter facts.yaml First-Last-Cover-Letter.tagged.md
     python check_resume.py --strip First-Last-Resume.tagged.md                  # print without fact tags
+
+Exit codes: 0 clean, 1 problems found, 2 usage, 4 PyYAML missing (the message says how to install it).
 """
+import os
 import re
 import sys
+from pathlib import Path
 
-import yaml
+VENV = Path.home() / ".venvs" / "lets-build-a-resume"
+REQUIREMENTS = Path(__file__).resolve().parent.parent / "requirements.txt"
 
 KINDS = {"job", "result", "skill", "cert", "school"}
 DATE_FIELDS = ("start", "end", "date", "expires")
@@ -42,7 +47,26 @@ def entry_dates(entry):
     return out
 
 
+def ensure_yaml():
+    """Use the skills' venv when this Python lacks PyYAML; otherwise explain and exit 4."""
+    try:
+        import yaml  # noqa: F401
+        return
+    except ImportError:
+        pass
+    venv_py = VENV / "bin" / "python"
+    if venv_py.exists() and not os.environ.get("LETS_BUILD_A_RESUME_REEXEC"):
+        os.environ["LETS_BUILD_A_RESUME_REEXEC"] = "1"
+        os.execv(venv_py, [str(venv_py), *sys.argv])
+    print("PyYAML is missing. Ask the person before installing anything. With their OK, run:\n"
+          f"  python3 -m venv {VENV}\n"
+          f"  {VENV}/bin/pip install -r {REQUIREMENTS}\n"
+          "Then run this command again unchanged; it uses that environment by itself.", file=sys.stderr)
+    sys.exit(4)
+
+
 def load_facts(path):
+    import yaml
     with open(path) as fh:
         data = yaml.safe_load(fh) or {}
     facts = data.get("facts") or []
@@ -165,11 +189,14 @@ def check(facts_path, doc_path, letter=False):
         if not ids:
             problems.append(f"line {n}: empty fact tag")
         problems += [f"line {n}: {p}" for p in check_line(text, ids, facts, letter)]
+    if not in_body:
+        anchor = "'Dear' line" if letter else "'## ' section heading"
+        problems.append(f"no {anchor} found, so nothing below the header was checked")
     return problems, questions
 
 
 def strip_tags(text):
-    return re.sub(r"[ \t]*<!--\s*f:.*?-->", "", text)
+    return re.sub(r"[ \t]*" + TAG.pattern, "", text)
 
 
 def main(argv):
@@ -182,6 +209,7 @@ def main(argv):
     if len(argv) != 2:
         print(__doc__, file=sys.stderr)
         return 2
+    ensure_yaml()
     problems, questions = check(*argv, letter=letter)
     for p in problems:
         print(f"PROBLEM  {p}")

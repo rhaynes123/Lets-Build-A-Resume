@@ -3,6 +3,38 @@
 One YAML file per person. Every claim on the resume must trace back to an entry here.
 Real fact files live in `resumes/` and never get committed.
 
+## File names
+
+Every resume file uses one base name, built from the person's name as they write it:
+
+- `First-Last-Resume` normally, e.g. `Jordan-Rivera-Resume`
+- `First-Last-Resume-Employer` when tailored to a posting, e.g.
+  `Jordan-Rivera-Resume-Meridian-Health-Clinics`. Use the employer's short name, dropping
+  "Inc", "LLC" and the like. Tailored versions for different employers then sit side by side
+  instead of overwriting each other.
+
+Words are joined with hyphens, using letters and digits only (drop apostrophes, accents
+become plain letters). Below, `<base>` means that name. The four files are:
+
+- `<base>.tagged.md`: the working copy with fact tags, the one the checker reads
+- `<base>.md`: tags stripped
+- `<base>.docx` and `<base>.pdf`: the copies the person sends; the file name is what a
+  recruiter sees, which is why it carries the person's name
+
+The notes follow the same pattern with `Notes` in place of `Resume`: `First-Last-Notes.md`, or
+`First-Last-Notes-Employer.md` for a tailored version, so each version keeps its own notes.
+Below, `<notes>` means that name. If the person's name isn't known yet, use `Candidate` in
+place of `First-Last` (e.g. `Candidate-Notes-Central-City-Health.md`) and rename once it is.
+
+A saved job posting is named the same way: `First-Last-Posting-Employer.md` (e.g.
+`Jordan-Rivera-Posting-Meridian-Health-Clinics.md`), so each application keeps the posting it
+was aimed at. Below, `<posting>` means that name. `facts.yaml` stays a single file: every
+application draws on the same facts.
+
+A cover letter uses `Cover-Letter` in place of `Resume`, e.g.
+`Jordan-Rivera-Cover-Letter-Meridian-Health-Clinics.pdf`, with the same four files, and
+shares the notes file of the resume for that posting.
+
 ## What the checker proves (and what it doesn't)
 
 `check_resume.py` proves the resume is **consistent with the fact file**: every bullet cites
@@ -127,5 +159,7 @@ Untagged lines of up to 4 words (salutation, sign-off, name) are fine.
 7. A resume line citing an application answer, and answers that aren't marked
    `source: candidate` or lack a `YYYY-MM-DD` date.
 8. In a letter: an untagged line over 4 words, and a `none` line with a number in it.
+9. No `## ` heading in a resume, or no `Dear` line in a letter, since then nothing below
+   the header would be checked.
 
 Open `questions` are listed as a reminder, not as errors.

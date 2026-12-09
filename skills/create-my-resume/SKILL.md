@@ -28,29 +28,11 @@ page that the person didn't say.
 anything else you write about the person, use their name or "they" unless they've told you
 their pronouns. A resume itself needs none: bullets start with a verb.
 
-## Setup (once per session)
+## Setup
 
-The scripts live in the plugin's `shared/` folder. The checker needs PyYAML
-(`${CLAUDE_PLUGIN_ROOT}/requirements.txt`); `make_pdf.py` needs only the standard library,
-plus `pandoc` and Chrome, Chromium or Edge. Check before the first script run, using the
-skills' own virtual environment if it's already there:
-
-```bash
-PY=~/.venvs/lets-build-a-resume/bin/python; [ -x "$PY" ] || PY=python3
-"$PY" -c "import yaml" && echo "use $PY"; pandoc --version | head -1
-```
-
-Wherever the steps below say `python3`, use the Python this printed. If PyYAML is missing,
-ask the person before installing anything. With their OK, create that environment (system
-Python is often "externally managed" and refuses `pip install`):
-
-```bash
-python3 -m venv ~/.venvs/lets-build-a-resume
-~/.venvs/lets-build-a-resume/bin/pip install -r "${CLAUDE_PLUGIN_ROOT}/requirements.txt"
-```
-
-If they say no, finish the work without the checker and say plainly that it didn't run.
-If `pandoc` is missing, say so (`brew install pandoc` on macOS); don't work around it.
+Run the scripts with `python3`. The checker finds PyYAML by itself. If it exits with code 4,
+show the person its message, and run the install commands it prints only after they agree.
+If a script says pandoc or a browser is missing, tell them; don't work around it.
 
 ## Part 1: the interview
 
@@ -124,31 +106,8 @@ candidate's behalf), and nobody can answer the interview. Then:
 
 ## File names
 
-Every resume file uses one base name, built from the person's name as they write it:
-
-- `First-Last-Resume` normally, e.g. `Jordan-Rivera-Resume`
-- `First-Last-Resume-Employer` when tailored to a posting, e.g.
-  `Jordan-Rivera-Resume-Meridian-Health-Clinics`. Use the employer's short name, dropping
-  "Inc", "LLC" and the like. Tailored versions for different employers then sit side by side
-  instead of overwriting each other.
-
-Words are joined with hyphens, using letters and digits only (drop apostrophes, accents
-become plain letters). Below, `<base>` means that name. The four files are:
-
-- `<base>.tagged.md`: the working copy with fact tags, the one the checker reads
-- `<base>.md`: tags stripped
-- `<base>.docx` and `<base>.pdf`: the copies the person sends; the file name is what a
-  recruiter sees, which is why it carries the person's name
-
-The notes follow the same pattern with `Notes` in place of `Resume`: `First-Last-Notes.md`, or
-`First-Last-Notes-Employer.md` for a tailored version, so each version keeps its own notes.
-Below, `<notes>` means that name. If the person's name isn't known yet, use `Candidate` in
-place of `First-Last` (e.g. `Candidate-Notes-Central-City-Health.md`) and rename once it is.
-
-A saved job posting is named the same way: `First-Last-Posting-Employer.md` (e.g.
-`Jordan-Rivera-Posting-Meridian-Health-Clinics.md`), so each application keeps the posting it
-was aimed at. Below, `<posting>` means that name. `facts.yaml` stays a single file: every
-application draws on the same facts.
+Name every file as **File names** in `${CLAUDE_PLUGIN_ROOT}/shared/fact-file.md` says. In this skill, `<base>`,
+`<notes>` and `<posting>` mean the names it defines.
 
 ## Part 2: the resume
 
